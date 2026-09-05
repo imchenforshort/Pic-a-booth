@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pic-a-booth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F9FAFB;
+    --card: #FFFFFF;
+    --border: #E5E7EB;
+    --text: #111827;
+    --text-soft: #4B5563;
+    --accent: #FF6F59;
+    --accent-dark: #E25A45;
+    --accent-soft: #FFF1F0;
+    --teal: #0D9488;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+    --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.03);
+    --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; }
+  
+  body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  header {
+    padding: 40px 24px 16px;
+    text-align: center;
+  }
+
+  header h1 {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 40px;
+    margin: 0;
+    letter-spacing: -1px;
+    color: var(--text);
+  }
+
+  header h1 span { color: var(--accent); }
+  
+  header p {
+    margin: 10px 0 0;
+    color: var(--text-soft);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  main {
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px 24px 80px;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ---- Bento Layout Grid ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .card:hover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card h2 {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 18px;
+    margin: 0 0 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+  }
+
+  .card h2 .num {
+    display: inline-flex;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    align-items: center; justify-content: center;
+    font-size: 13px;
+    margin-right: 12px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+  }
+
+  /* Camera view container */
+  .video-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: #0F172A;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+
+  .cam-status {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; background: rgba(15, 23, 42, 0.85);
+    text-align: center; padding: 24px;
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+  }
+
+  select {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .hint { 
+    font-size: 12px; 
+    color: var(--text-soft); 
+    margin-top: 12px; 
+    line-height: 1.6;
+    background: #F3F4F6;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Settings Controls */
+  .choice-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  
+  .choice-btn {
+    flex: 1;
+    min-width: 65px;
+    padding: 14px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all .2s ease;
+    text-align: center;
+  }
+  .choice-btn:hover { 
+    border-color: var(--accent); 
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .choice-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 111, 89, 0.3);
+  }
+
+  /* Template Panel Layout */
+  .tmpl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 14px;
+  }
+  
+  .tmpl-tile {
+    aspect-ratio: 3/4;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    background-size: 100% auto; background-position: top center; background-repeat: no-repeat;
+    transition: all 0.2s ease;
+  }
+  .tmpl-tile:hover {
+    transform: scale(1.03);
+    border-color: var(--accent);
+  }
+  .tmpl-tile.active { 
+    border-color: var(--accent); 
+    box-shadow: 0 0 0 4px var(--accent-soft); 
+    transform: scale(1.03);
+  }
+  .tmpl-tile .label {
+    width: 100%;
+    font-size: 11px;  
+    text-align: center;
+    padding: 8px 4px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(4px);
+    color: #111827;
+    font-weight: 600;
+    border-top: 1px solid var(--border);
+  }
+  .tmpl-tile.upload {
+    border-style: dashed;
+    border-width: 2px;
+    display: flex; align-items: center; justify-content: center;
+    background: #FAFAFA;
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    flex-direction: column;
+    gap: 6px;
+    font-family: 'Quicksand', sans-serif;
+  }
+  .tmpl-tile.upload span { font-size: 24px; color: var(--accent); }
+
+  /* Control Bars */
+  .start-bar { margin-top: 32px; text-align: center; }
+  
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 18px 48px;
+    border-radius: var(--radius-md);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255, 111, 89, 0.4);
+    transition: all .2s ease;
+  }
+  .btn-primary:hover { 
+    background: var(--accent-dark); 
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 111, 89, 0.5);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { 
+    background: #E5E7EB; 
+    color: #9CA3AF;
+    box-shadow: none;
+    cursor: not-allowed; 
+    transform: none;
+  }
+  
+  .btn-secondary {
+    background: #fff;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    padding: 16px 36px;
+    border-radius: var(--radius-md);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { 
+    border-color: var(--text);
+    background: #F9FAFB;
+  }
+
+  /* ---- Session View ---- */
+  #captureView { text-align: center; }
+  
+  .capture-stage {
+    position: relative;
+    max-width: 640px;
+    margin: 0 auto;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #0F172A;
+    aspect-ratio: 4/3;
+    box-shadow: var(--shadow-lg);
+  }
+  .capture-stage video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  
+  .countdown-num {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 140px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    pointer-events: none;
+    animation: pulse 0.5s ease infinite alternate;
+  }
+  
+  .flash {
+    position: absolute; inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .08s ease;
+  }
+  .flash.on { opacity: 1; }
+  
+  .status-line {
+    margin-top: 24px;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+  }
+  
+  .thumb-strip {
+    display: flex; gap: 14px; justify-content: center;
+    margin-top: 24px; flex-wrap: wrap;
+  }
+  .thumb-strip .slot {
+    width: 80px; height: 60px;
+    border-radius: var(--radius-sm);
+    border: 2px dashed var(--border);
+    background: #fff;
+    overflow: hidden;
+    transition: all 0.2s ease;
+  }
+  .thumb-strip .slot img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-strip .slot.filled { border-style: solid; border-color: var(--accent); transform: scale(1.05); }
+  
+  .cancel-link {
+    margin-top: 28px;
+    display: inline-block;
+    color: var(--text-soft);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .cancel-link:hover { color: var(--accent-dark); }
+
+  /* ---- Collage Output View ---- */
+  #resultView { text-align: center; }
+  #resultView h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  #resultView img {
+    max-width: 360px;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    margin: 16px auto 28px;
+    border: 1px solid var(--border);
+  }
+  
+  .saved-note {
+    background: #E6F4EA;
+    color: #137333;
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .result-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Pic-a-<span>booth</span></h1>
+  <p>Pick your settings, strike a pose, and create your customizable photo lineup.</p>
+</header>
+
+<main>
+
+  <section id="setupView">
+    <div class="grid">
+
+      <div class="card">
+        <h2><span class="num">1</span>Live Feed Setup</h2>
+        <div class="video-wrap">
+          <video id="previewVideo" autoplay playsinline muted></video>
+          <div id="camStatus" class="cam-status">Requesting hardware interface access...</div>
+        </div>
+        <select id="cameraSelect"><option>Searching active inputs...</option></select>
+        <p class="hint">Running multiple video inputs? Plugin peripherals before initialization, then choose via dropdown.</p>
+      </div>
+
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 20px;">
+        <div>
+          <h2><span class="num">2</span>Photo Count</h2>
+          <div class="choice-row" id="countRow">
+            <button class="choice-btn" data-count="3">3</button>
+            <button class="choice-btn active" data-count="4">4</button>
+            <button class="choice-btn" data-count="5">5</button>
+          </div>
+        </div>
+        
+        <div>
+          <h2><span class="num">3</span>Capture Countdown</h2>
+          <div class="choice-row" id="timerRow">
+            <button class="choice-btn active" data-timer="3">3s</button>
+            <button class="choice-btn" data-timer="5">5s</button>
+            <button class="choice-btn" data-timer="10">10s</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: 1 / -1;">
+        <h2><span class="num">4</span>Canvas Frame Layout</h2>
+        <div class="tmpl-grid" id="tmplGrid"></div>
+        <input type="file" id="frameUpload" accept="image/png,image/jpeg" class="hidden">
+        <p class="hint" id="uploadHint"></p>
+      </div>
+
+    </div>
+
+    <div class="start-bar">
+      <button class="btn-primary" id="startBtn" disabled>Start Session</button>
+    </div>
+  </section>
+
+  <section id="captureView" class="hidden">
+    <div class="capture-stage">
+      <video id="captureVideo" autoplay playsinline muted></video>
+      <div class="countdown-num" id="countdownNum"></div>
+      <div class="flash" id="flashEl"></div>
+    </div>
+    <div class="status-line" id="statusLine">Initializing sequencer...</div>
+    <div class="thumb-strip" id="thumbStrip"></div>
+    <span class="cancel-link" id="cancelBtn">← Abort and Return</span>
+  </section>
+
+  <section id="resultView" class="hidden">
+    <h2 style="font-family:'Quicksand',sans-serif;">Collage Assembled 🎉</h2>
+    <div class="saved-note" id="savedNote">Saved directory location loaded.</div>
+    <br>
+    <img id="resultImg" alt="Your photo collage">
+    <div class="result-actions">
+      <button class="btn-secondary" id="downloadAgainBtn">Re-trigger Download</button>
+      <button class="btn-primary" id="newSessionBtn">New Session</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Layout constants for the final collage ---------- */
+  const CANVAS_W = 800;
+  const PHOTO_W = 680;
+  const PHOTO_H = 510;     // 4:3 photo slots
+  const GAP = 24;
+  const MARGIN_X = (CANVAS_W - PHOTO_W) / 2; // 60
+  const TOP_MARGIN = 150;
+  const BOTTOM_MARGIN = 110;
+
+  function canvasHeightFor(count){
+    return TOP_MARGIN + count * PHOTO_H + (count - 1) * GAP + BOTTOM_MARGIN;
+  }
+
+  /* ---------- Built-in templates ---------- */
+  const BUILT_IN_TEMPLATES = [
+    // The frame filename identifies the design and the supported photo count.
+    { id:'hearts', name:'Hearts', bg:'#FAF7F2', card:'#FFFFFF', accent:'#FF6F59', text:'#2B2B2B', frame:{
+      3:'frames/hearts 3.png', 4:'frames/hearts 4.png', 5:'frames/hearts 5.png'
+    } },
+    { id:'leaf', name:'Leaf', bg:'#E4F6F0', card:'#FFFFFF', accent:'#1E9E8F', text:'#0E3B33', frame:{
+      3:'frames/leaf 3.png', 4:'frames/leaf 4.png', 5:'frames/leaf 5.png'
+    } },
+    { id:'space', name:'Space', bg:'#1B1B1F', card:'#2A2A30', accent:'#FF6F59', text:'#FFFFFF', frame:{
+      3:'frames/space 3.png', 4:'frames/space 4.png', 5:'frames/space 5.png'
+    } },
+    { id:'classic', name:'Classic Cream', bg:'#FAF7F2', card:'#FFFFFF', accent:'#FF6F59', text:'#2B2B2B', frame:null },
+    { id:'noir',    name:'Midnight Noir', bg:'#1B1B1F', card:'#2A2A30', accent:'#FF6F59', text:'#FFFFFF', frame:null },
+  ];
+
+  let templates = BUILT_IN_TEMPLATES.slice();
+  let selectedTemplateId = 'hearts';
+  let customFrameImg = null; // HTMLImageElement, when a user uploads their own frame
+  const templateFrameImages = new Map();
+
+  /* ---------- App state ---------- */
+  let photoCount = 4;
+  let timerSeconds = 3;
+  let stream = null;
+  let capturedPhotos = [];
+  let audioCtx = null;
+
+  const previewVideo = document.getElementById('previewVideo');
+  const captureVideo = document.getElementById('captureVideo');
+  const camStatus = document.getElementById('camStatus');
+  const cameraSelect = document.getElementById('cameraSelect');
+  const startBtn = document.getElementById('startBtn');
+  const tmplGrid = document.getElementById('tmplGrid');
+  const frameUpload = document.getElementById('frameUpload');
+  const uploadHint = document.getElementById('uploadHint');
+
+  /* ====================================================
+     CAMERA SETUP
+  ==================================================== */
+  async function initCamera(){
+    try{
+      const initial = await navigator.mediaDevices.getUserMedia({ video:true, audio:false });
+      stream = initial;
+      previewVideo.srcObject = stream;
+      camStatus.classList.add('hidden');
+      await populateCameraList();
+      startBtn.disabled = false;
+    }catch(err){
+      camStatus.textContent = "Could not verify hardware device permissions. Please check camera access.";
+      camStatus.classList.remove('hidden');
+      startBtn.disabled = true;
+    }
+  }
+
+  async function populateCameraList(){
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cams = devices.filter(d => d.kind === 'videoinput');
+    cameraSelect.innerHTML = '';
+    cams.forEach((cam, i) => {
+      const opt = document.createElement('option');
+      opt.value = cam.deviceId;
+      opt.textContent = cam.label || `Camera ${i+1}`;
+      cameraSelect.appendChild(opt);
+    });
+    if (stream){
+      const currentId = stream.getVideoTracks()[0].getSettings().deviceId;
+      if (currentId) cameraSelect.value = currentId;
+    }
+  }
+
+  async function switchCamera(deviceId){
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    camStatus.textContent = 'Mapping channel array parameters...';
+    camStatus.classList.remove('hidden');
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({
+        video:{ deviceId:{ exact: deviceId } }, audio:false
+      });
+      previewVideo.srcObject = stream;
+      camStatus.classList.add('hidden');
+    }catch(err){
+      camStatus.textContent = "Hardware exception during target reconfiguration.";
+    }
+  }
+
+  cameraSelect.addEventListener('change', e => switchCamera(e.target.value));
+
+  /* ====================================================
+     SETUP CHOICES — count / timer / templates
+  ==================================================== */
+  document.querySelectorAll('#countRow .choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#countRow .choice-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      photoCount = parseInt(btn.dataset.count, 10);
+      updateUploadHint();
+      renderTemplateGrid();
+    });
+  });
+
+  document.querySelectorAll('#timerRow .choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#timerRow .choice-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      timerSeconds = parseInt(btn.dataset.timer, 10);
+    });
+  });
+
+  function renderTemplateGrid(){
+    tmplGrid.innerHTML = '';
+    const visibleTemplates = templates.filter(t => !t.frame || getTemplateFramePath(t));
+    const selectedTemplate = templates.find(t => t.id === selectedTemplateId);
+    if (selectedTemplate && selectedTemplate.frame && !getTemplateFramePath(selectedTemplate)){
+      selectedTemplateId = visibleTemplates.find(t => !t.frame)?.id || visibleTemplates[0]?.id;
+    }
+
+    visibleTemplates.forEach(t => {
+      const tile = document.createElement('div');
+      tile.className = 'tmpl-tile' + (t.id === selectedTemplateId ? ' active' : '');
+      if (t.id === 'custom' && customFrameImg){
+        tile.style.backgroundImage = `url(${customFrameImg.src})`;
+      } else if (getTemplateFramePath(t)){
+        tile.style.backgroundImage = `url("${getTemplateFramePath(t)}")`;
+      } else {
+        tile.style.background = t.bg;
+      }
+      tile.innerHTML = `<div class="label">${t.name}</div>`;
+      tile.addEventListener('click', () => {
+        selectedTemplateId = t.id;
+        renderTemplateGrid();
+      });
+      tmplGrid.appendChild(tile);
+    });
+
+    const uploadTile = document.createElement('div');
+    uploadTile.className = 'tmpl-tile upload';
+    uploadTile.innerHTML = `<span>＋</span>Custom Frame`;
+    uploadTile.addEventListener('click', () => frameUpload.click());
+    tmplGrid.appendChild(uploadTile);
+  }
+
+  frameUpload.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        customFrameImg = img;
+        if (!templates.find(t => t.id === 'custom')){
+          templates.push({ id:'custom', name:'My Template' });
+        }
+        selectedTemplateId = 'custom';
+        renderTemplateGrid();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function updateUploadHint(){
+    const h = canvasHeightFor(photoCount);
+    uploadHint.textContent =
+      `Designing your own frame? For ${photoCount} photos, export a PNG exactly ${CANVAS_W}×${h}px. ` +
+      `Keep the top ${TOP_MARGIN}px, bottom ${BOTTOM_MARGIN}px, side margins (${MARGIN_X}px each), ` +
+      `and the ${GAP}px gaps between photos free for your art — the photos themselves are drawn on top, centered, ${PHOTO_W}×${PHOTO_H}px each.`;
+  }
+
+  renderTemplateGrid();
+  updateUploadHint();
+
+  /* ====================================================
+     SOUND (simple beep / shutter click, no files needed)
+  ==================================================== */
+  function ensureAudio(){
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  function beep(freq, dur){
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.frequency.value = freq;
+    g.gain.value = 0.05;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    setTimeout(() => o.stop(), dur * 1000);
+  }
+
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  /* ====================================================
+     CAPTURE SEQUENCE
+  ==================================================== */
+  const setupView = document.getElementById('setupView');
+  const captureView = document.getElementById('captureView');
+  const resultView = document.getElementById('resultView');
+  const countdownNum = document.getElementById('countdownNum');
+  const statusLine = document.getElementById('statusLine');
+  const flashEl = document.getElementById('flashEl');
+  const thumbStrip = document.getElementById('thumbStrip');
+  const cancelBtn = document.getElementById('cancelBtn');
+
+  function showView(view){
+    setupView.classList.add('hidden');
+    captureView.classList.add('hidden');
+    resultView.classList.add('hidden');
+    view.classList.remove('hidden');
+  }
+
+  async function countdown(seconds){
+    for (let n = seconds; n > 0; n--){
+      countdownNum.textContent = n;
+      beep(440, 0.1);
+      await sleep(1000);
+    }
+    countdownNum.textContent = '';
+  }
+
+  function flash(){
+    flashEl.classList.add('on');
+    setTimeout(() => flashEl.classList.remove('on'), 120);
+  }
+
+  function buildThumbSlots(){
+    thumbStrip.innerHTML = '';
+    for (let i = 0; i < photoCount; i++){
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.id = 'slot-' + i;
+      thumbStrip.appendChild(slot);
+    }
+  }
+
+  function fillThumb(i, img){
+    const slot = document.getElementById('slot-' + i);
+    slot.classList.add('filled');
+    const thumbImg = document.createElement('img');
+    thumbImg.src = img.src;
+    slot.appendChild(thumbImg);
+  }
+
+  function captureFrame(video){
+    return new Promise(resolve => {
+      const vw = video.videoWidth, vh = video.videoHeight;
+      const targetRatio = PHOTO_W / PHOTO_H;
+      const srcRatio = vw / vh;
+      let sx, sy, sw, sh;
+      if (srcRatio > targetRatio){
+        sh = vh; sw = vh * targetRatio; sx = (vw - sw) / 2; sy = 0;
+      } else {
+        sw = vw; sh = vw / targetRatio; sx = 0; sy = (vh - sh) / 2;
+      }
+      const c = document.createElement('canvas');
+      c.width = PHOTO_W; c.height = PHOTO_H;
+      const ctx = c.getContext('2d');
+      ctx.translate(PHOTO_W, 0);
+      ctx.scale(-1, 1); // mirror, to match what the user sees in preview
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, PHOTO_W, PHOTO_H);
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = c.toDataURL('image/jpeg', 0.92);
+    });
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function getSelectedTemplate(){
+    return templates.find(t => t.id === selectedTemplateId) || templates[0];
+  }
+
+  function getTemplateFramePath(tmpl){
+    if (!tmpl.frame) return null;
+    if (typeof tmpl.frame === 'string') return tmpl.frame;
+    return tmpl.frame[photoCount] || null;
+  }
+
+  function loadTemplateFrame(tmpl){
+    const framePath = getTemplateFramePath(tmpl);
+    if (!framePath) return Promise.resolve(null);
+    if (templateFrameImages.has(framePath)) return templateFrameImages.get(framePath);
+    const framePromise = new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = framePath;
+    });
+    templateFrameImages.set(framePath, framePromise);
+    return framePromise;
+  }
+
+  async function buildCollage(){
+    const count = capturedPhotos.length;
+    const H = canvasHeightFor(count);
+    const canvas = document.createElement('canvas');
+    canvas.width = CANVAS_W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const tmpl = getSelectedTemplate();
+    const isCustom = tmpl.id === 'custom' && customFrameImg;
+    const builtInFrameImg = isCustom ? null : await loadTemplateFrame(tmpl);
+
+    if (isCustom){
+      ctx.drawImage(customFrameImg, 0, 0, CANVAS_W, H);
+    } else if (builtInFrameImg){
+      ctx.drawImage(builtInFrameImg, 0, 0, CANVAS_W, H);
+    } else {
+      ctx.fillStyle = tmpl.bg;
+      ctx.fillRect(0, 0, CANVAS_W, H);
+      ctx.fillStyle = tmpl.accent;
+      ctx.textAlign = 'center';
+      ctx.font = "700 42px 'Quicksand', sans-serif";
+      ctx.fillText('CHENSKII', CANVAS_W / 2, 90);
+      ctx.fillStyle = tmpl.text;
+      ctx.font = "400 18px sans-serif";
+      ctx.fillText(new Date().toLocaleDateString(), CANVAS_W / 2, 122);
+    }
+
+    capturedPhotos.forEach((img, i) => {
+      const x = MARGIN_X, y = TOP_MARGIN + i * (PHOTO_H + GAP);
+      const cardColor = isCustom ? '#FFFFFF' : tmpl.card;
+      ctx.fillStyle = cardColor;
+      roundRectPath(ctx, x - 8, y - 8, PHOTO_W + 16, PHOTO_H + 16, 14);
+      ctx.fill();
+      roundRectPath(ctx, x, y, PHOTO_W, PHOTO_H, 8);
+      ctx.save();
+      ctx.clip();
+      ctx.drawImage(img, x, y, PHOTO_W, PHOTO_H);
+      ctx.restore();
+    });
+
+    if (!isCustom && !builtInFrameImg){
+      ctx.fillStyle = tmpl.text;
+      ctx.font = "400 15px sans-serif";
+      ctx.textAlign = 'center';
+      ctx.fillText('made with chenskii', CANVAS_W / 2, H - 40);
+    }
+    return canvas;
+  }
+
+  function autoDownload(canvas){
+    const ts = new Date().toISOString().replace(/[:.]/g, '-');
+    const filename = `chenskii-${ts}.png`;
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return filename;
+  }
+
+  let lastCanvas = null;
+
+  async function runSession(){
+    capturedPhotos = [];
+    buildThumbSlots();
+    showView(captureView);
+    captureVideo.srcObject = stream;
+
+    for (let i = 0; i < photoCount; i++){
+      statusLine.textContent = `Photo ${i + 1} of ${photoCount} — get ready!`;
+      await countdown(timerSeconds);
+      flash();
+      beep(880, 0.18);
+      const img = await captureFrame(captureVideo);
+      capturedPhotos.push(img);
+      fillThumb(i, img);
+      statusLine.textContent = `Got it! 📸`;
+      await sleep(900);
+    }
+
+    statusLine.textContent = 'Putting your collage together…';
+    await sleep(300);
+    lastCanvas = await buildCollage();
+    const filename = autoDownload(lastCanvas);
+    showResult(lastCanvas, filename);
+  }
+
+  function showResult(canvas, filename){
+    document.getElementById('resultImg').src = canvas.toDataURL('image/png');
+    document.getElementById('savedNote').textContent = `Saved to your downloads as ${filename}`;
+    showView(resultView);
+  }
+
+  /* ====================================================
+     BUTTONS
+  ==================================================== */
+  startBtn.addEventListener('click', () => {
+    ensureAudio();
+    runSession();
+  });
+
+  cancelBtn.addEventListener('click', () => {
+    showView(setupView);
+  });
+
+  document.getElementById('downloadAgainBtn').addEventListener('click', () => {
+    if (lastCanvas) autoDownload(lastCanvas);
+  });
+
+  document.getElementById('newSessionBtn').addEventListener('click', () => {
+    previewVideo.srcObject = stream;
+    showView(setupView);
+  });
+
+  /* ---------- Go ---------- */
+  initCamera();
+
+})();
+</script>
+</body>
+</html>
