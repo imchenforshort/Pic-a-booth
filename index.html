@@ -371,16 +371,111 @@
   }
   .cancel-link:hover { color: var(--accent-dark); }
 
+  /* Caption Input */
+  .caption-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .caption-header h2 { margin-bottom: 0; }
+  .char-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+  .caption-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .caption-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .caption-input::placeholder { color: #9CA3AF; }
+  .caption-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+
   /* ---- Collage Output View ---- */
   #resultView { text-align: center; }
   #resultView h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
-  #resultView img {
+  #resultImg {
     max-width: 360px;
     width: 100%;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
-    margin: 16px auto 28px;
+    margin: 16px auto 24px;
     border: 1px solid var(--border);
+    display: block;
+  }
+
+  .result-photos-wrap {
+    max-width: 680px;
+    margin: 0 auto 28px;
+  }
+  .result-photos-title {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-soft);
+    margin: 0 0 12px;
+  }
+  .result-photos {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .result-photo-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+    box-shadow: var(--shadow-sm);
+    width: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
+  .result-photo-card img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+  }
+  .result-photo-card button {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: #F9FAFB;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .result-photo-card button:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
   }
   
   .saved-note {
@@ -486,10 +581,26 @@
             <button class="choice-btn" data-timer="10">10s</button>
           </div>
         </div>
+
+        <div>
+          <div class="caption-header">
+            <h2><span class="num">4</span>Top Strip Caption</h2>
+            <span class="char-count" id="captionCount">0/36</span>
+          </div>
+          <input
+            type="text"
+            id="captionInput"
+            class="caption-input"
+            maxlength="36"
+            placeholder="e.g. Sunday Fellowship 2026"
+            autocomplete="off"
+          >
+          <p class="caption-note">Optional one-liner (a few words) printed at the top of your strip.</p>
+        </div>
       </div>
 
       <div class="card" style="grid-column: 1 / -1;">
-        <h2><span class="num">4</span>Canvas Frame Layout</h2>
+        <h2><span class="num">5</span>Canvas Frame Layout</h2>
         <div class="tmpl-grid" id="tmplGrid"></div>
         <input type="file" id="frameUpload" accept="image/png,image/jpeg" class="hidden">
         <p class="hint" id="uploadHint"></p>
@@ -514,10 +625,14 @@
   </section>
 
   <section id="resultView" class="hidden">
-    <h2 style="font-family:'Quicksand',sans-serif;">Collage Assembled 🎉</h2>
+    <h2 style="font-family:'Quicksand',sans-serif;">Collage Assembled!</h2>
     <div class="saved-note" id="savedNote">Saved directory location loaded.</div>
     <br>
     <img id="resultImg" alt="Your photo collage">
+    <div class="result-photos-wrap" id="resultPhotosWrap">
+      <p class="result-photos-title">Individual Photos Taken</p>
+      <div class="result-photos" id="resultPhotos"></div>
+    </div>
     <div class="result-actions">
       <button class="btn-secondary" id="downloadAgainBtn">Re-trigger Download</button>
       <button class="btn-primary" id="newSessionBtn">New Session</button>
@@ -546,17 +661,17 @@
   /* ---------- Built-in templates ---------- */
   const BUILT_IN_TEMPLATES = [
     // The frame filename identifies the design and the supported photo count.
-    { id:'hearts', name:'Hearts', bg:'#FAF7F2', card:'#FFFFFF', accent:'#FF6F59', text:'#2B2B2B', frame:{
+    { id:'hearts', name:'Hearts', bg:'#FAF7F2', card:'#FFFFFF', accent:'#FF6F59', text:'#2B2B2B', captionColor:'#2B2B2B', captionShadow:'rgba(255,255,255,0.85)', frame:{
       3:'frames/hearts 3.png', 4:'frames/hearts 4.png', 5:'frames/hearts 5.png'
     } },
-    { id:'leaf', name:'Leaf', bg:'#E4F6F0', card:'#FFFFFF', accent:'#1E9E8F', text:'#0E3B33', frame:{
+    { id:'leaf', name:'Leaf', bg:'#E4F6F0', card:'#FFFFFF', accent:'#1E9E8F', text:'#0E3B33', captionColor:'#FAF7F2', captionShadow:'rgba(0,0,0,0.4)', frame:{
       3:'frames/leaf 3.png', 4:'frames/leaf 4.png', 5:'frames/leaf 5.png'
     } },
-    { id:'space', name:'Space', bg:'#1B1B1F', card:'#2A2A30', accent:'#FF6F59', text:'#FFFFFF', frame:{
+    { id:'space', name:'Space', bg:'#1B1B1F', card:'#2A2A30', accent:'#FF6F59', text:'#FFFFFF', captionColor:'#FFFFFF', captionShadow:'rgba(0,0,0,0.55)', frame:{
       3:'frames/space 3.png', 4:'frames/space 4.png', 5:'frames/space 5.png'
     } },
-    { id:'classic', name:'Classic Cream', bg:'#FAF7F2', card:'#FFFFFF', accent:'#FF6F59', text:'#2B2B2B', frame:null },
-    { id:'noir',    name:'Midnight Noir', bg:'#1B1B1F', card:'#2A2A30', accent:'#FF6F59', text:'#FFFFFF', frame:null },
+    { id:'classic', name:'Classic Cream', bg:'#FAF7F2', card:'#FFFFFF', accent:'#FF6F59', text:'#2B2B2B', captionColor:'#FF6F59', captionShadow:null, frame:null },
+    { id:'noir',    name:'Midnight Noir', bg:'#1B1B1F', card:'#2A2A30', accent:'#FF6F59', text:'#FFFFFF', captionColor:'#FF6F59', captionShadow:null, frame:null },
   ];
 
   let templates = BUILT_IN_TEMPLATES.slice();
@@ -570,6 +685,9 @@
   let stream = null;
   let capturedPhotos = [];
   let audioCtx = null;
+  let activeSession = null;
+  let activeDownloadSession = null;
+  let lastResult = null;
 
   const previewVideo = document.getElementById('previewVideo');
   const captureVideo = document.getElementById('captureVideo');
@@ -579,6 +697,11 @@
   const tmplGrid = document.getElementById('tmplGrid');
   const frameUpload = document.getElementById('frameUpload');
   const uploadHint = document.getElementById('uploadHint');
+  const captionInput = document.getElementById('captionInput');
+  const captionCount = document.getElementById('captionCount');
+  const downloadAgainBtn = document.getElementById('downloadAgainBtn');
+  const newSessionBtn = document.getElementById('newSessionBtn');
+  const resultPhotos = document.getElementById('resultPhotos');
 
   /* ====================================================
      CAMERA SETUP
@@ -688,6 +811,11 @@
   frameUpload.addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
+    // Process frame files strictly in-browser; never upload to any server.
+    if (!file.type || !file.type.startsWith('image/')){
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = ev => {
       const img = new Image();
@@ -702,6 +830,17 @@
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  function getSanitizedCaption(){
+    return captionInput.value.replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  captionInput.addEventListener('input', () => {
+    const singleLine = captionInput.value.replace(/[\r\n]+/g, ' ');
+    if (singleLine !== captionInput.value) captionInput.value = singleLine;
+    captionCount.textContent = `${captionInput.value.length}/36`;
   });
 
   function updateUploadHint(){
@@ -709,30 +848,76 @@
     uploadHint.textContent =
       `Designing your own frame? For ${photoCount} photos, export a PNG exactly ${CANVAS_W}×${h}px. ` +
       `Keep the top ${TOP_MARGIN}px, bottom ${BOTTOM_MARGIN}px, side margins (${MARGIN_X}px each), ` +
-      `and the ${GAP}px gaps between photos free for your art — the photos themselves are drawn on top, centered, ${PHOTO_W}×${PHOTO_H}px each.`;
+      `and the ${GAP}px gaps between photos free for your art — the photos themselves are drawn on top, centered, ${PHOTO_W}×${PHOTO_H}px each. ` +
+      `Uploaded frames stay local on your device and are never uploaded to the internet.`;
   }
 
   renderTemplateGrid();
   updateUploadHint();
 
   /* ====================================================
-     SOUND (simple beep / shutter click, no files needed)
+     SESSION LIFECYCLE & SOUND
   ==================================================== */
+  function createSession(){
+    return {
+      aborted: false,
+      timers: new Set(),
+      oscillators: new Set(),
+      resolvers: new Set()
+    };
+  }
+
+  function abortSession(session){
+    if (!session || session.aborted) return;
+    session.aborted = true;
+    session.timers.forEach(id => clearTimeout(id));
+    session.timers.clear();
+    session.oscillators.forEach(osc => {
+      try { osc.stop(); } catch(_){}
+    });
+    session.oscillators.clear();
+    session.resolvers.forEach(resolve => resolve());
+    session.resolvers.clear();
+  }
+
   function ensureAudio(){
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
-  function beep(freq, dur){
-    if (!audioCtx) return;
+
+  function beep(freq, dur, session){
+    if (!audioCtx || (session && session.aborted)) return;
     const o = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     o.frequency.value = freq;
     g.gain.value = 0.05;
     o.connect(g); g.connect(audioCtx.destination);
     o.start();
-    setTimeout(() => o.stop(), dur * 1000);
+    if (session) session.oscillators.add(o);
+    const tid = setTimeout(() => {
+      if (session){
+        session.timers.delete(tid);
+        session.oscillators.delete(o);
+      }
+      try { o.stop(); } catch(_){}
+    }, dur * 1000);
+    if (session) session.timers.add(tid);
   }
 
-  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+  function sleep(ms, session){
+    if (session && session.aborted) return Promise.resolve();
+    return new Promise(resolve => {
+      const done = () => {
+        if (session) session.resolvers.delete(done);
+        resolve();
+      };
+      if (session) session.resolvers.add(done);
+      const tid = setTimeout(() => {
+        if (session) session.timers.delete(tid);
+        done();
+      }, ms);
+      if (session) session.timers.add(tid);
+    });
+  }
 
   /* ====================================================
      CAPTURE SEQUENCE
@@ -753,18 +938,38 @@
     view.classList.remove('hidden');
   }
 
-  async function countdown(seconds){
-    for (let n = seconds; n > 0; n--){
-      countdownNum.textContent = n;
-      beep(440, 0.1);
-      await sleep(1000);
-    }
+  function cancelAllProcesses(){
+    abortSession(activeSession);
+    activeSession = null;
+    abortSession(activeDownloadSession);
+    activeDownloadSession = null;
     countdownNum.textContent = '';
+    flashEl.classList.remove('on');
+    statusLine.textContent = '';
+    thumbStrip.innerHTML = '';
+    capturedPhotos = [];
   }
 
-  function flash(){
+  async function countdown(seconds, session){
+    for (let n = seconds; n > 0; n--){
+      if (session.aborted) return false;
+      countdownNum.textContent = n;
+      beep(440, 0.1, session);
+      await sleep(1000, session);
+      if (session.aborted) return false;
+    }
+    countdownNum.textContent = '';
+    return true;
+  }
+
+  function flash(session){
+    if (session && session.aborted) return;
     flashEl.classList.add('on');
-    setTimeout(() => flashEl.classList.remove('on'), 120);
+    const tid = setTimeout(() => {
+      if (session) session.timers.delete(tid);
+      flashEl.classList.remove('on');
+    }, 120);
+    if (session) session.timers.add(tid);
   }
 
   function buildThumbSlots(){
@@ -779,6 +984,7 @@
 
   function fillThumb(i, img){
     const slot = document.getElementById('slot-' + i);
+    if (!slot) return;
     slot.classList.add('filled');
     const thumbImg = document.createElement('img');
     thumbImg.src = img.src;
@@ -842,7 +1048,52 @@
     return framePromise;
   }
 
-  async function buildCollage(){
+  function getCustomTopContrast(ctx){
+    try{
+      const data = ctx.getImageData(MARGIN_X, 25, PHOTO_W, 90).data;
+      let totalLum = 0;
+      let samples = 0;
+      for (let i = 0; i < data.length; i += 16){
+        const alpha = data[i + 3] / 255;
+        const r = data[i] * alpha + 255 * (1 - alpha);
+        const g = data[i + 1] * alpha + 255 * (1 - alpha);
+        const b = data[i + 2] * alpha + 255 * (1 - alpha);
+        totalLum += 0.299 * r + 0.587 * g + 0.114 * b;
+        samples++;
+      }
+      const avgLum = samples ? totalLum / samples : 255;
+      return avgLum > 140
+        ? { color: '#1F2937', shadow: 'rgba(255,255,255,0.8)' }
+        : { color: '#FFFFFF', shadow: 'rgba(0,0,0,0.55)' };
+    }catch(_){
+      return { color: '#1F2937', shadow: 'rgba(255,255,255,0.8)' };
+    }
+  }
+
+  function drawOneLineCaption(ctx, text, color, shadowColor, yCenter){
+    if (!text) return;
+    ctx.save();
+    let fontSize = 42;
+    const maxWidth = PHOTO_W - 24;
+    ctx.font = `700 ${fontSize}px 'Quicksand', sans-serif`;
+    while (ctx.measureText(text).width > maxWidth && fontSize > 20){
+      fontSize -= 2;
+      ctx.font = `700 ${fontSize}px 'Quicksand', sans-serif`;
+    }
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (shadowColor){
+      ctx.shadowColor = shadowColor;
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 1;
+    }
+    ctx.fillText(text, CANVAS_W / 2, yCenter);
+    ctx.restore();
+  }
+
+  async function buildCollage(captionText){
     const count = capturedPhotos.length;
     const H = canvasHeightFor(count);
     const canvas = document.createElement('canvas');
@@ -854,18 +1105,38 @@
 
     if (isCustom){
       ctx.drawImage(customFrameImg, 0, 0, CANVAS_W, H);
+      if (captionText){
+        const style = getCustomTopContrast(ctx);
+        drawOneLineCaption(ctx, captionText, style.color, style.shadow, 74);
+      }
     } else if (builtInFrameImg){
       ctx.drawImage(builtInFrameImg, 0, 0, CANVAS_W, H);
+      if (captionText){
+        drawOneLineCaption(
+          ctx,
+          captionText,
+          tmpl.captionColor || tmpl.text,
+          tmpl.captionShadow || null,
+          74
+        );
+      }
     } else {
       ctx.fillStyle = tmpl.bg;
       ctx.fillRect(0, 0, CANVAS_W, H);
-      ctx.fillStyle = tmpl.accent;
       ctx.textAlign = 'center';
-      ctx.font = "700 42px 'Quicksand', sans-serif";
-      ctx.fillText('CHENSKII', CANVAS_W / 2, 90);
-      ctx.fillStyle = tmpl.text;
-      ctx.font = "400 18px sans-serif";
-      ctx.fillText(new Date().toLocaleDateString(), CANVAS_W / 2, 122);
+      if (captionText){
+        drawOneLineCaption(ctx, captionText, tmpl.accent, null, 70);
+        ctx.fillStyle = tmpl.text;
+        ctx.font = "400 18px sans-serif";
+        ctx.fillText(new Date().toLocaleDateString(), CANVAS_W / 2, 112);
+      } else {
+        ctx.fillStyle = tmpl.accent;
+        ctx.font = "700 42px 'Quicksand', sans-serif";
+        ctx.fillText('CHENSKII', CANVAS_W / 2, 90);
+        ctx.fillStyle = tmpl.text;
+        ctx.font = "400 18px sans-serif";
+        ctx.fillText(new Date().toLocaleDateString(), CANVAS_W / 2, 122);
+      }
     }
 
     capturedPhotos.forEach((img, i) => {
@@ -890,48 +1161,103 @@
     return canvas;
   }
 
-  function autoDownload(canvas){
-    const ts = new Date().toISOString().replace(/[:.]/g, '-');
-    const filename = `chenskii-${ts}.png`;
+  function triggerFileDownload(dataUrl, filename){
     const link = document.createElement('a');
     link.download = filename;
-    link.href = canvas.toDataURL('image/png');
+    link.href = dataUrl;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    return filename;
   }
 
-  let lastCanvas = null;
+  function buildSessionResult(canvas, photos){
+    const ts = new Date().toISOString().replace(/[:.]/g, '-');
+    return {
+      stripFilename: `picabooth-${ts}-strip.png`,
+      stripDataUrl: canvas.toDataURL('image/png'),
+      photos: photos.map((img, i) => ({
+        filename: `picabooth-${ts}-photo-${i + 1}.jpg`,
+        dataUrl: img.src
+      }))
+    };
+  }
+
+  async function downloadResultFiles(result, session){
+    if (!result || (session && session.aborted)) return false;
+    triggerFileDownload(result.stripDataUrl, result.stripFilename);
+    for (const photo of result.photos){
+      await sleep(200, session);
+      if (session && session.aborted) return false;
+      triggerFileDownload(photo.dataUrl, photo.filename);
+    }
+    return true;
+  }
 
   async function runSession(){
-    capturedPhotos = [];
+    cancelAllProcesses();
+    const session = createSession();
+    activeSession = session;
+    const sessionCaption = getSanitizedCaption();
+
     buildThumbSlots();
     showView(captureView);
     captureVideo.srcObject = stream;
 
     for (let i = 0; i < photoCount; i++){
+      if (session.aborted) return;
       statusLine.textContent = `Photo ${i + 1} of ${photoCount} — get ready!`;
-      await countdown(timerSeconds);
-      flash();
-      beep(880, 0.18);
+      const completedCountdown = await countdown(timerSeconds, session);
+      if (!completedCountdown || session.aborted) return;
+
+      flash(session);
+      beep(880, 0.18, session);
       const img = await captureFrame(captureVideo);
+      if (session.aborted) return;
+
       capturedPhotos.push(img);
       fillThumb(i, img);
-      statusLine.textContent = `Got it! 📸`;
-      await sleep(900);
+      statusLine.textContent = `Got it!`;
+      await sleep(900, session);
+      if (session.aborted) return;
     }
 
     statusLine.textContent = 'Putting your collage together…';
-    await sleep(300);
-    lastCanvas = await buildCollage();
-    const filename = autoDownload(lastCanvas);
-    showResult(lastCanvas, filename);
+    await sleep(300, session);
+    if (session.aborted) return;
+
+    const canvas = await buildCollage(sessionCaption);
+    if (session.aborted) return;
+
+    const result = buildSessionResult(canvas, capturedPhotos);
+    if (session.aborted) return;
+
+    lastResult = result;
+    showResult(result);
+    await downloadResultFiles(result, session);
+    if (activeSession === session) activeSession = null;
   }
 
-  function showResult(canvas, filename){
-    document.getElementById('resultImg').src = canvas.toDataURL('image/png');
-    document.getElementById('savedNote').textContent = `Saved to your downloads as ${filename}`;
+  function showResult(result){
+    document.getElementById('resultImg').src = result.stripDataUrl;
+    document.getElementById('savedNote').textContent =
+      `Downloaded strip + ${result.photos.length} photos (${result.stripFilename})`;
+
+    resultPhotos.innerHTML = '';
+    result.photos.forEach((photo, idx) => {
+      const card = document.createElement('div');
+      card.className = 'result-photo-card';
+      const imgEl = document.createElement('img');
+      imgEl.src = photo.dataUrl;
+      imgEl.alt = `Photo ${idx + 1}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = `Save Photo ${idx + 1}`;
+      btn.addEventListener('click', () => triggerFileDownload(photo.dataUrl, photo.filename));
+      card.appendChild(imgEl);
+      card.appendChild(btn);
+      resultPhotos.appendChild(card);
+    });
+
     showView(resultView);
   }
 
@@ -944,14 +1270,30 @@
   });
 
   cancelBtn.addEventListener('click', () => {
+    cancelAllProcesses();
+    previewVideo.srcObject = stream;
     showView(setupView);
   });
 
-  document.getElementById('downloadAgainBtn').addEventListener('click', () => {
-    if (lastCanvas) autoDownload(lastCanvas);
+  downloadAgainBtn.addEventListener('click', async () => {
+    if (!lastResult) return;
+    abortSession(activeDownloadSession);
+    const dlSession = createSession();
+    activeDownloadSession = dlSession;
+    downloadAgainBtn.disabled = true;
+    downloadAgainBtn.textContent = 'Downloading...';
+    await downloadResultFiles(lastResult, dlSession);
+    if (activeDownloadSession === dlSession){
+      activeDownloadSession = null;
+      downloadAgainBtn.disabled = false;
+      downloadAgainBtn.textContent = 'Re-trigger Download';
+    }
   });
 
-  document.getElementById('newSessionBtn').addEventListener('click', () => {
+  newSessionBtn.addEventListener('click', () => {
+    cancelAllProcesses();
+    downloadAgainBtn.disabled = false;
+    downloadAgainBtn.textContent = 'Re-trigger Download';
     previewVideo.srcObject = stream;
     showView(setupView);
   });
