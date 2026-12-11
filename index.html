@@ -388,8 +388,14 @@
     color: var(--text-soft);
     white-space: nowrap;
   }
+  .caption-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
   .caption-input {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     padding: 12px 16px;
     border-radius: var(--radius-sm);
     border: 1.5px solid var(--border);
@@ -399,13 +405,134 @@
     font-weight: 500;
     color: var(--text);
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   }
   .caption-input:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 4px var(--accent-soft);
   }
+  .caption-input:disabled {
+    background: #F3F4F6;
+    border-color: #D1D5DB;
+    color: var(--text);
+    cursor: not-allowed;
+  }
   .caption-input::placeholder { color: #9CA3AF; }
+  .caption-lock-btn {
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-soft);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .caption-lock-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .caption-lock-btn.locked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .caption-lock-btn.locked:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #fff;
+  }
+  .caption-lock-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  .caption-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .caption-color-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+  .color-picker-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 5px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .color-picker-wrap:hover:not(.disabled) {
+    border-color: var(--accent);
+  }
+  .color-picker-wrap.disabled {
+    background: #F3F4F6;
+    cursor: not-allowed;
+    opacity: 0.8;
+  }
+  .color-picker-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 50%;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .color-picker-input::-webkit-color-swatch-wrapper { padding: 0; }
+  .color-picker-input::-webkit-color-swatch { border: none; border-radius: 50%; }
+  .color-picker-input::-moz-color-swatch { border: none; border-radius: 50%; }
+  .color-picker-input:disabled { cursor: not-allowed; }
+  .color-hex {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+  .color-reset-btn {
+    border: 1px solid var(--border);
+    background: #F9FAFB;
+    color: var(--text-soft);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .color-reset-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .color-reset-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
   .caption-note {
     margin: 8px 0 0;
     font-size: 12px;
@@ -589,15 +716,40 @@
             <h2><span class="num">4</span>Top Strip Caption</h2>
             <span class="char-count" id="captionCount">0/36</span>
           </div>
-          <input
-            type="text"
-            id="captionInput"
-            class="caption-input"
-            maxlength="36"
-            placeholder="Input Caption Here"
-            autocomplete="off"
-          >
-          <p class="caption-note">Optional one-liner (a few words) printed at the top of your strip.</p>
+          <div class="caption-input-row">
+            <input
+              type="text"
+              id="captionInput"
+              class="caption-input"
+              maxlength="36"
+              placeholder="Input Caption Here"
+              autocomplete="off"
+            >
+            <button
+              type="button"
+              id="captionLockBtn"
+              class="caption-lock-btn"
+              aria-pressed="false"
+              title="Lock caption across successive sessions"
+            >
+              <svg id="captionLockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+              </svg>
+              <span id="captionLockText">Lock</span>
+            </button>
+          </div>
+          <div class="caption-controls">
+            <div class="caption-color-control">
+              <span>Color</span>
+              <label class="color-picker-wrap" id="captionColorWrap">
+                <input type="color" id="captionColorInput" class="color-picker-input" value="#2B2B2B" aria-label="Caption color">
+                <span class="color-hex" id="captionColorHex">#2B2B2B</span>
+              </label>
+              <button type="button" id="captionColorResetBtn" class="color-reset-btn" disabled>Auto</button>
+            </div>
+          </div>
+          <p class="caption-note" id="captionNote">Optional one-liner (a few words) printed at the top of your strip.</p>
         </div>
       </div>
 
@@ -649,12 +801,12 @@
 
   /* ---------- Layout constants for the final collage ---------- */
   const CANVAS_W = 800;
-  const PHOTO_W = 680;
-  const PHOTO_H = 510;     // 4:3 photo slots
-  const GAP = 24;
-  const MARGIN_X = (CANVAS_W - PHOTO_W) / 2; // 60
+  const PHOTO_W = 626;
+  const PHOTO_H = 470;     // 4:3 photo slots
+  const GAP = 22;
+  const MARGIN_X = (CANVAS_W - PHOTO_W) / 2; // 87
   const TOP_MARGIN = 150;
-  const BOTTOM_MARGIN = 110;
+  const BOTTOM_MARGIN = 276;
 
   function canvasHeightFor(count){
     return TOP_MARGIN + count * PHOTO_H + (count - 1) * GAP + BOTTOM_MARGIN;
@@ -681,6 +833,8 @@
   let customFrameImg = null;
   const templateFrameImages = new Map();
 
+  const CAPTION_LOCK_STORAGE_KEY = 'picabooth.captionLock';
+
   /* ---------- App state ---------- */
   let photoCount = 4;
   let timerSeconds = 3;
@@ -690,6 +844,9 @@
   let activeSession = null;
   let activeDownloadSession = null;
   let lastResult = null;
+  let isCaptionLocked = false;
+  let isCustomCaptionColor = false;
+  let customCaptionColor = '#2B2B2B';
 
   const previewVideo = document.getElementById('previewVideo');
   const captureVideo = document.getElementById('captureVideo');
@@ -701,6 +858,14 @@
   const uploadHint = document.getElementById('uploadHint');
   const captionInput = document.getElementById('captionInput');
   const captionCount = document.getElementById('captionCount');
+  const captionLockBtn = document.getElementById('captionLockBtn');
+  const captionLockIcon = document.getElementById('captionLockIcon');
+  const captionLockText = document.getElementById('captionLockText');
+  const captionColorWrap = document.getElementById('captionColorWrap');
+  const captionColorInput = document.getElementById('captionColorInput');
+  const captionColorHex = document.getElementById('captionColorHex');
+  const captionColorResetBtn = document.getElementById('captionColorResetBtn');
+  const captionNote = document.getElementById('captionNote');
   const resultImg = document.getElementById('resultImg');
   const savedNote = document.getElementById('savedNote');
   const downloadAgainBtn = document.getElementById('downloadAgainBtn');
@@ -818,6 +983,7 @@
         selectedTemplateId = t.id;
         updateTemplateSelection();
         preloadSelectedFrame();
+        syncCaptionColorUI();
       });
       tmplGrid.appendChild(tile);
     });
@@ -827,6 +993,7 @@
     uploadTile.innerHTML = `<span>＋</span>Custom Frame`;
     uploadTile.addEventListener('click', () => frameUpload.click());
     tmplGrid.appendChild(uploadTile);
+    syncCaptionColorUI();
   }
 
   frameUpload.addEventListener('change', e => {
@@ -858,10 +1025,103 @@
     return captionInput.value.replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
+  function getTemplateDefaultCaptionColor(tmpl){
+    return (tmpl && (tmpl.captionColor || tmpl.accent || tmpl.text)) || '#1F2937';
+  }
+
+  function getCaptionShadowForColor(hexColor){
+    const match = /^#?([0-9a-fA-F]{6})$/.exec(hexColor || '');
+    if (!match) return null;
+    const n = parseInt(match[1], 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    return lum > 140 ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.7)';
+  }
+
+  function syncCaptionColorUI(){
+    const displayColor = isCustomCaptionColor
+      ? customCaptionColor
+      : getTemplateDefaultCaptionColor(getSelectedTemplate());
+    captionColorInput.value = displayColor;
+    captionColorHex.textContent = displayColor.toUpperCase();
+    captionColorInput.disabled = isCaptionLocked;
+    captionColorWrap.classList.toggle('disabled', isCaptionLocked);
+    captionColorResetBtn.disabled = isCaptionLocked || !isCustomCaptionColor;
+    captionColorResetBtn.textContent = isCustomCaptionColor ? 'Reset Auto' : 'Auto';
+  }
+
+  function persistCaptionLockState(){
+    try{
+      if (isCaptionLocked){
+        localStorage.setItem(CAPTION_LOCK_STORAGE_KEY, JSON.stringify({
+          locked: true,
+          text: captionInput.value,
+          isCustomColor: isCustomCaptionColor,
+          color: customCaptionColor
+        }));
+      } else {
+        localStorage.removeItem(CAPTION_LOCK_STORAGE_KEY);
+      }
+    }catch(_){}
+  }
+
+  function applyCaptionLockUI(){
+    captionInput.disabled = isCaptionLocked;
+    captionLockBtn.classList.toggle('locked', isCaptionLocked);
+    captionLockBtn.setAttribute('aria-pressed', String(isCaptionLocked));
+    captionLockText.textContent = isCaptionLocked ? 'Locked' : 'Lock';
+    captionLockIcon.innerHTML = isCaptionLocked
+      ? '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>'
+      : '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path>';
+    captionNote.textContent = isCaptionLocked
+      ? 'Caption locked — it will stay across successive sessions until unlocked.'
+      : 'Optional one-liner (a few words) printed at the top of your strip.';
+    syncCaptionColorUI();
+  }
+
+  function restoreCaptionLockState(){
+    try{
+      const raw = localStorage.getItem(CAPTION_LOCK_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.locked !== true) return;
+      if (typeof saved.text === 'string'){
+        captionInput.value = saved.text.replace(/[\r\n]+/g, ' ').slice(0, 36);
+        captionCount.textContent = `${captionInput.value.length}/36`;
+      }
+      if (saved.isCustomColor && typeof saved.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(saved.color)){
+        isCustomCaptionColor = true;
+        customCaptionColor = saved.color;
+      }
+      isCaptionLocked = true;
+    }catch(_){}
+  }
+
   captionInput.addEventListener('input', () => {
     const singleLine = captionInput.value.replace(/[\r\n]+/g, ' ');
     if (singleLine !== captionInput.value) captionInput.value = singleLine;
     captionCount.textContent = `${captionInput.value.length}/36`;
+  });
+
+  captionLockBtn.addEventListener('click', () => {
+    isCaptionLocked = !isCaptionLocked;
+    applyCaptionLockUI();
+    persistCaptionLockState();
+  });
+
+  captionColorInput.addEventListener('input', () => {
+    if (isCaptionLocked) return;
+    isCustomCaptionColor = true;
+    customCaptionColor = captionColorInput.value;
+    syncCaptionColorUI();
+  });
+
+  captionColorResetBtn.addEventListener('click', () => {
+    if (isCaptionLocked) return;
+    isCustomCaptionColor = false;
+    syncCaptionColorUI();
   });
 
   function updateUploadHint(){
@@ -873,6 +1133,8 @@
       `Uploaded frames stay local on your device and are never uploaded to the internet.`;
   }
 
+  restoreCaptionLockState();
+  applyCaptionLockUI();
   renderTemplateGrid();
   updateUploadHint();
 
@@ -1145,7 +1407,7 @@
     ctx.restore();
   }
 
-  async function buildCollage(captionText){
+  async function buildCollage(captionText, customColor){
     const count = capturedPhotos.length;
     const H = canvasHeightFor(count);
     const canvas = document.createElement('canvas');
@@ -1159,25 +1421,23 @@
       ctx.drawImage(customFrameImg, 0, 0, CANVAS_W, H);
       if (captionText){
         const style = getCustomTopContrast(ctx);
-        drawOneLineCaption(ctx, captionText, style.color, style.shadow, 74);
+        const color = customColor || style.color;
+        const shadow = customColor ? getCaptionShadowForColor(color) : style.shadow;
+        drawOneLineCaption(ctx, captionText, color, shadow, 74);
       }
     } else if (builtInFrameImg){
       ctx.drawImage(builtInFrameImg, 0, 0, CANVAS_W, H);
       if (captionText){
-        drawOneLineCaption(
-          ctx,
-          captionText,
-          tmpl.captionColor || tmpl.text,
-          tmpl.captionShadow || null,
-          74
-        );
+        const color = customColor || tmpl.captionColor || tmpl.text;
+        const shadow = customColor ? getCaptionShadowForColor(color) : (tmpl.captionShadow || null);
+        drawOneLineCaption(ctx, captionText, color, shadow, 74);
       }
     } else {
       ctx.fillStyle = tmpl.bg;
       ctx.fillRect(0, 0, CANVAS_W, H);
       ctx.textAlign = 'center';
       if (captionText){
-        drawOneLineCaption(ctx, captionText, tmpl.accent, null, 70);
+        drawOneLineCaption(ctx, captionText, customColor || tmpl.accent, null, 70);
         ctx.fillStyle = tmpl.text;
         ctx.font = "400 18px sans-serif";
         ctx.fillText(new Date().toLocaleDateString(), CANVAS_W / 2, 112);
@@ -1254,6 +1514,7 @@
     const session = createSession();
     activeSession = session;
     const sessionCaption = getSanitizedCaption();
+    const sessionCaptionColor = isCustomCaptionColor ? customCaptionColor : null;
 
     buildThumbSlots();
     showView(captureView);
@@ -1282,7 +1543,7 @@
     }
 
     statusLine.textContent = 'Putting your collage together…';
-    const canvas = await buildCollage(sessionCaption);
+    const canvas = await buildCollage(sessionCaption, sessionCaptionColor);
     if (session.aborted){
       canvas.width = 0;
       canvas.height = 0;
@@ -1357,6 +1618,10 @@
 
   newSessionBtn.addEventListener('click', () => {
     cancelAllProcesses();
+    if (!isCaptionLocked){
+      captionInput.value = '';
+      captionCount.textContent = '0/36';
+    }
     downloadAgainBtn.disabled = false;
     downloadAgainBtn.textContent = 'Re-trigger Download';
     showView(setupView);
